@@ -1,5 +1,13 @@
 # @storybook/marko-webpack
 
+## 6.0.0
+
+### Major Changes
+
+- [#12](https://github.com/marko-js/storybook/pull/12) [`eacab8a`](https://github.com/marko-js/storybook/commit/eacab8ad1aef92400bc2578304a6fcba0240ae59) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Upgrade to `@marko/webpack` 11, which adds support for Marko 6.
+
+  This release needs Node 22.12 or later, webpack 5.61 or later, and Marko 5.44 or later in Marko 5 projects or 6.6 or later in Marko 6 projects. Upgrade `marko` together with this package, and `@marko/compiler` too if your project lists it.
+
 ## 5.0.0
 
 ### Major Changes

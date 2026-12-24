@@ -1,5 +1,11 @@
 # @storybook/marko
 
+## 10.1.1
+
+### Patch Changes
+
+- [#12](https://github.com/marko-js/storybook/pull/12) [`eacab8a`](https://github.com/marko-js/storybook/commit/eacab8ad1aef92400bc2578304a6fcba0240ae59) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Move the repository to [marko-js/storybook](https://github.com/marko-js/storybook).
+
 ## 10.1.0
 
 ### Minor Changes
