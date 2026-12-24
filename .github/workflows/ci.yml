@@ -82,7 +82,7 @@ jobs:
       - name: Install packages (node@${{ steps.node.outputs.node-version }})
         run: npm ci
       - name: Run release
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           version: npm run @ci:version
           publish: npm run @ci:release
