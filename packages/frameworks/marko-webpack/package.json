@@ -8,11 +8,11 @@
     "framework",
     "webpack"
   ],
-  "homepage": "https://github.com/storybookjs/marko/blob/main/README.md",
-  "bugs": "https://github.com/storybookjs/marko/issues/new?template=Bug_report.md",
+  "homepage": "https://github.com/marko-js/storybook/blob/main/README.md",
+  "bugs": "https://github.com/marko-js/storybook/issues/new?template=bug_report.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/storybookjs/marko"
+    "url": "https://github.com/marko-js/storybook"
   },
   "license": "MIT",
   "exports": {
@@ -36,8 +36,11 @@
     "!**/*.tsbuildinfo"
   ],
   "dependencies": {
-    "@marko/compiler": "^5",
-    "@marko/webpack": "^10",
+    "@marko/compiler": "^5.46.0",
+    "@marko/webpack": "^11.0.0",
     "@storybook/builder-webpack5": "^10.0.5"
+  },
+  "peerDependencies": {
+    "marko": "^5.44.0 || ^6.6.0"
   }
 }

@@ -15,12 +15,8 @@
     <img src="https://img.shields.io/badge/styled_with-prettier-ff69b4.svg" alt="Styled with prettier"/>
   </a>
   <!-- CI -->
-  <a href="https://github.com/storybookjs/marko/actions/workflows/ci.yml">
-    <img src="https://github.com/storybookjs/marko/actions/workflows/ci.yml/badge.svg" alt="Build status"/>
-  </a>
-  <!-- Coverage -->
-  <a href="https://codecov.io/gh/storybookjs/marko">
-    <img src="https://codecov.io/gh/storybookjs/marko/branch/next/graph/badge.svg?token=SOKUXR8DLB"/>
+  <a href="https://github.com/marko-js/storybook/actions/workflows/ci.yml">
+    <img src="https://github.com/marko-js/storybook/actions/workflows/ci.yml/badge.svg" alt="Build status"/>
   </a>
   <!-- NPM Version -->
   <a href="https://npmjs.org/package/@storybook/marko">
