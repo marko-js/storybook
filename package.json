@@ -28,7 +28,7 @@
     "@changesets/cli": "^2.30.0",
     "@eslint/js": "^10.0.1",
     "@marko/compiler": "^5.39.62",
-    "@marko/testing-library": "^6.4.1",
+    "@marko/testing-library": "^6.4.2",
     "@marko/type-check": "^2.1.27",
     "@marko/vite": "^6.0.1",
     "@playwright/test": "^1.56.1",
