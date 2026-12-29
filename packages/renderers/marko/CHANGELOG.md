@@ -1,5 +1,11 @@
 # @storybook/marko
 
+## 10.1.2
+
+### Patch Changes
+
+- [#15](https://github.com/marko-js/storybook/pull/15) [`7bb348f`](https://github.com/marko-js/storybook/commit/7bb348f7e818f8feb7e4da2366b29aa0aef9788a) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Render a story inside its decorators in projects without `@storybook/addon-docs`. Only the decorator was shown.
+
 ## 10.1.1
 
 ### Patch Changes
