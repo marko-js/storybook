@@ -9,6 +9,7 @@ import type {
 
 import type { MarkoRenderer } from "./types";
 
+export { applyDecorators } from "./decorators";
 export { render, renderToCanvas } from "./render";
 
 export const parameters = { renderer: "marko" };
