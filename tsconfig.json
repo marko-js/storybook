@@ -17,7 +17,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@storybook/marko": ["./packages/renderers/marko/src/index.ts"]
+      "@storybook/marko": ["./packages/renderers/marko/src/index.ts"],
+      "@storybook/marko-*/preset": [
+        "./packages/frameworks/marko-*/src/preset.ts"
+      ]
     },
     "skipLibCheck": true,
     "strict": true,
