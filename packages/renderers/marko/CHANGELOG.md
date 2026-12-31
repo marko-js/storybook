@@ -1,5 +1,45 @@
 # @storybook/marko
 
+## 11.0.0
+
+### Major Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Publish only ES modules, which need Node 22.12, as Storybook does. For Jest 30, set `NODE_OPTIONS=--experimental-vm-modules`; tests that load the packages with `require()` need Jest 30.4 and Node 24.9 or later. The packages no longer export their `dist` files: import `composeStories` and `setProjectAnnotations` from `@storybook/marko`, not from `@storybook/marko/dist/testing-api.js` or similar.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Support Storybook 11, which is now required. The versions of these packages now match Storybook's major. `storybook upgrade` does not update them, so update the ones you use along with it.
+
+### Minor Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Support [CSF Next](https://storybook.js.org/docs/api/csf/csf-next), Storybook's newer story format:
+  
+  - `definePreview` from `@storybook/marko` creates a preview whose `preview.meta()` types stories from the `Input` of their component.
+  - `defineMain` from `@storybook/marko-vite/node` or `@storybook/marko-webpack/node` types `.storybook/main.ts`.
+  - `npx storybook automigrate csf-factories` converts existing stories, and `composeStories` works with both formats.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Publish the types of the `controllable`, `bodyContent` and `"@"` arg types, and allow decorators to return any component without a cast. In exchange, the `input` that a decorator reads from `Story()` is untyped.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Improve `play` functions:
+  
+  - They now wait for Marko to update the page after each `userEvent` interaction. Before, a check right after a click could see the old page.
+  - `mount(Component, input)` renders another component. Before, it ignored its arguments.
+  - `setProjectAnnotations` returns the annotations, so that tests outside of Storybook can wait for updates too, with `beforeAll(annotations.beforeAll)`.
+
+### Patch Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Fix stories losing `input` whose name starts with `@`, such as `"@title"`.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Render the attribute tags of a story in tests as Storybook does. Before, one written as an object could not be looped over with `<for>`.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Fix `bodyContent` args of Class API components rendering the source of a function, a story's `argTypes` applying to the input of its decorators, and decorators dropping a story whose `render` returns no `component`.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Fix `controllable` args in tests. Before, the component stayed on its first value when used, and could fail to render on the server.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Highlight the code of stories.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Fix `setProjectAnnotations` having no effect on `composeStories` and `composeStory`, and `run()` throwing on the stories they return.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Render the new component when a story's `render` returns a different one after its args change. Before, the old component was updated with the input of the new one.
+
 ## 10.1.2
 
 ### Patch Changes

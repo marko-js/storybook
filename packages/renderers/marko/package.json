@@ -1,6 +1,6 @@
 {
   "name": "@storybook/marko",
-  "version": "10.1.2",
+  "version": "11.0.0",
   "description": "Storybook for Marko: Develop Marko Components in isolation.",
   "keywords": [
     "marko",

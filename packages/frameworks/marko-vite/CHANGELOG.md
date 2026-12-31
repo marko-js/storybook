@@ -1,5 +1,29 @@
 # @storybook/marko-vite
 
+## 11.0.0
+
+### Major Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Publish only ES modules, which need Node 22.12, as Storybook does. For Jest 30, set `NODE_OPTIONS=--experimental-vm-modules`; tests that load the packages with `require()` need Jest 30.4 and Node 24.9 or later. The packages no longer export their `dist` files: import `composeStories` and `setProjectAnnotations` from `@storybook/marko`, not from `@storybook/marko/dist/testing-api.js` or similar.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Use the app's `@marko/compiler`, `@marko/vite` and `@marko/webpack`, which are now peer dependencies. A second copy of the compiler could fail the build. `@marko/vite` 7 is required.
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Support Storybook 11, which is now required. The versions of these packages now match Storybook's major. `storybook upgrade` does not update them, so update the ones you use along with it.
+
+### Minor Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Support [CSF Next](https://storybook.js.org/docs/api/csf/csf-next), Storybook's newer story format:
+  
+  - `definePreview` from `@storybook/marko` creates a preview whose `preview.meta()` types stories from the `Input` of their component.
+  - `defineMain` from `@storybook/marko-vite/node` or `@storybook/marko-webpack/node` types `.storybook/main.ts`.
+  - `npx storybook automigrate csf-factories` converts existing stories, and `composeStories` works with both formats.
+
+### Patch Changes
+
+- [#17](https://github.com/marko-js/storybook/pull/17) [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f) Thanks [@DylanPiercey](https://github.com/DylanPiercey)! - Fix `A template is already its own default export` errors from `@storybook/addon-vitest` in an app whose Vite config has the Marko or `@marko/run` plugin. The Marko plugin was added twice.
+- Updated dependencies [[`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f), [`a76b352`](https://github.com/marko-js/storybook/commit/a76b352b4e3c51f3b4f16a5ffc3565e4e83c2a6f)]:
+  - @storybook/marko@11.0.0
+
 ## 6.0.0
 
 ### Major Changes
