@@ -1,6 +1,6 @@
 {
   "name": "@storybook/marko-vite",
-  "version": "6.0.0",
+  "version": "11.0.0",
   "description": "Storybook for Marko and Vite: Develop Marko components in isolation with Hot Reloading.",
   "keywords": [
     "framework",
@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@storybook/builder-vite": "^11.1.2",
-    "@storybook/marko": "^10.1.2"
+    "@storybook/marko": "^11.0.0"
   },
   "peerDependencies": {
     "@marko/compiler": "^5.46.0",
