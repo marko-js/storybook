@@ -1,3 +1,4 @@
+import type { Story as FactoryStory } from "storybook/internal/csf";
 import type {
   Args,
   ComposedStoryFn,
@@ -7,16 +8,22 @@ import type {
 import {
   composeStories as originalComposeStories,
   composeStory as originalComposeStory,
+  setDefaultProjectAnnotations,
   setProjectAnnotations as originalSetProjectAnnotations,
 } from "storybook/preview-api";
 
-import { applyDecorators } from "./decorators";
-import type { Meta, Preview, Story } from "./public-types";
-import { render } from "./render";
-import type { MarkoRenderer } from "./types";
+import * as defaultProjectAnnotations from "./annotations.ts";
+import type { MarkoPreview } from "./define-preview.ts";
+import * as entryPreview from "./entry-preview.ts";
+import type { Meta, Preview, Story } from "./public-types.ts";
+import type { MarkoRenderer, MarkoStoryResult } from "./types.ts";
 
 type StoryInputForExport<Exports> =
-  Exports extends Story<infer Input> ? Input : never;
+  Exports extends FactoryStory<infer Types, any>
+    ? Types["args"]
+    : Exports extends Story<infer Input>
+      ? Input
+      : never;
 
 export type ComposedStories<Exports> = {
   [Key in Exclude<keyof Exports, keyof Store_CSFExports>]: ComposedStory<
@@ -32,28 +39,32 @@ export type ComposedStory<Export> = ComposedStoryFn<
 
 /** Function that sets the globalConfig of your storybook. The global config is the preview module of your .storybook folder.
  *
+ * Not needed in a setup file for `@storybook/addon-vitest`, which applies the global config itself.
+ *
  * It should be run a single time, so that your global config (e.g. decorators) is applied to your stories when using `composeStories` or `composeStory`.
  *
  * Example:
  *```jsx
- * // setup.js (for jest)
+ * // setup.js
  * import { setProjectAnnotations } from '@storybook/marko';
  * import projectAnnotations from './.storybook/preview';
  *
- * setProjectAnnotations(projectAnnotations);
+ * const annotations = setProjectAnnotations(projectAnnotations);
+ * beforeAll(annotations.beforeAll);
  *```
  *
  * @param projectAnnotations - e.g. (import projectAnnotations from '../.storybook/preview')
  */
-export function setProjectAnnotations(projectAnnotations: Preview | Preview[]) {
-  originalSetProjectAnnotations<MarkoRenderer>(projectAnnotations);
+export function setProjectAnnotations(
+  projectAnnotations: Preview | Preview[] | MarkoPreview<any>,
+) {
+  setDefaultProjectAnnotations(defaultProjectAnnotations);
+  return originalSetProjectAnnotations<MarkoRenderer>(
+    "composed" in projectAnnotations
+      ? projectAnnotations.composed
+      : projectAnnotations,
+  );
 }
-
-// This will not be necessary once we have auto preset loading
-const defaultProjectAnnotations: Preview = {
-  render,
-  applyDecorators,
-};
 
 /**
  * Function that will receive a story along with meta (e.g. a default export from a .stories file)
@@ -66,7 +77,7 @@ const defaultProjectAnnotations: Preview = {
  * Example:
  *```jsx
  * import { composeStory } from '@storybook/marko';
- * import { render, screen } from '@testing-library/marko';
+ * import { render, screen } from '@marko/testing-library';
  * import Meta, { Primary as PrimaryStory } from './Button.stories';
  *
  * const Primary = composeStory(PrimaryStory, Meta);
@@ -89,19 +100,16 @@ export function composeStory<
 >(
   story: Export,
   componentAnnotations: Meta<Input>,
-  projectAnnotations?: Preview,
+  projectAnnotations?: Preview | MarkoPreview<any>["composed"],
   exportsName?: string,
 ): ComposedStory<Export> {
-  return toRenderable(
-    originalComposeStory<MarkoRenderer, Input>(
-      story as any,
-      componentAnnotations,
-      projectAnnotations,
-      defaultProjectAnnotations,
-      exportsName,
-    ),
+  return composeWith(
+    globalThis.globalProjectAnnotations ?? defaultProjectAnnotations,
+    story,
     componentAnnotations,
-  ) as any;
+    projectAnnotations as Preview | undefined,
+    exportsName,
+  );
 }
 
 /**
@@ -115,7 +123,7 @@ export function composeStory<
  * Example:
  *```jsx
  * import { composeStories } from '@storybook/marko';
- * import { render, screen } from '@testing-library/marko';
+ * import { render, screen } from '@marko/testing-library';
  * import * as stories from './Button.stories';
  *
  * const { Primary, Secondary } = composeStories(stories);
@@ -131,13 +139,62 @@ export function composeStory<
  */
 export function composeStories<Exports>(
   csfExports: Exports,
-  projectAnnotations?: Preview,
+  projectAnnotations?: Preview | MarkoPreview<any>["composed"],
 ): ComposedStories<Exports> {
   return (originalComposeStories as any)(
     csfExports,
     projectAnnotations,
-    composeStory,
+    (story: any, meta: any, project: any, name: keyof Exports) =>
+      composeWith(
+        // A story from `meta.story()` has the global config of its own preview.
+        (csfExports[name] as any).meta?.preview.composed ??
+          globalThis.globalProjectAnnotations ??
+          defaultProjectAnnotations,
+        story,
+        meta,
+        project,
+        name as string,
+      ),
   );
+}
+
+function composeWith(
+  globalConfig: Preview,
+  story: any,
+  meta: any,
+  projectAnnotations?: Preview,
+  exportsName?: string,
+): any {
+  return toRenderable(
+    originalComposeStory<MarkoRenderer>(
+      story,
+      meta,
+      projectAnnotations && withoutControls(projectAnnotations),
+      withoutControls(globalConfig),
+      exportsName,
+    ),
+    meta,
+  );
+}
+
+/**
+ * `definePreview` includes the enhancers that split attribute tags into controls,
+ * which would stop the input of a test from replacing one.
+ */
+function withoutControls({
+  argsEnhancers,
+  argTypesEnhancers,
+  ...annotations
+}: Preview): Preview {
+  return {
+    ...annotations,
+    argsEnhancers: argsEnhancers?.filter(
+      (enhancer) => !entryPreview.argsEnhancers.includes(enhancer),
+    ),
+    argTypesEnhancers: argTypesEnhancers?.filter(
+      (enhancer) => !entryPreview.argTypesEnhancers.includes(enhancer),
+    ),
+  };
 }
 
 /**
@@ -208,17 +265,15 @@ function toRenderable<Input extends Args = Args>(
   } as any as typeof composed & Marko.Template<Input>;
 
   function runStory(rawInput: Partial<Marko.TemplateInput<Input>> | undefined) {
-    const { component = defaultComponent, input = {} } =
-      composed(rawInput) || {};
+    const { component, input } = composed(rawInput) as Required<
+      MarkoStoryResult<any>
+    >;
     if (!component || !(component.mount || component.renderSync)) {
       throw new Error(
         `Expecting a Marko template to be returned from the story: "${composed.id}".`,
       );
     }
 
-    return {
-      component,
-      input,
-    };
+    return { component, input };
   }
 }

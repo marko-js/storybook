@@ -24,3 +24,6 @@ coverage
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Storybook's record of the CLI commands run on the test apps
+/tests/frameworks/*/.storybook/storybook.lock

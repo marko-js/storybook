@@ -40,15 +40,61 @@ So you can develop UI components in isolation without worrying about app specifi
 
 ## Getting Started
 
-> `@storybook/marko@10` Is for storybook@10 and storybook@9, for storybook@8 use `@storybook/marko@9`.
+> Version 11 of the `@storybook/marko*` packages is for storybook@11. For storybook@10 use `@storybook/marko@10` with version 6 of `@storybook/marko-vite` or `@storybook/marko-webpack`.
 
 > `@storybook/marko` >= 7 Only supports Marko 5+.
 > For Marko 4 support use `@storybook/marko@6`.
 
+Install Storybook with `@storybook/marko` and the framework for your bundler, either `@storybook/marko-vite` or `@storybook/marko-webpack`:
+
 ```sh
-cd my-marko-app
-npx sb init --type marko --builder webpack5
+npm install -D storybook @storybook/marko @storybook/marko-vite
 ```
+
+The framework uses the `@marko/compiler` of your app, with its `@marko/vite` 7 or `@marko/webpack` 11.
+
+Then name the framework in `.storybook/main.ts`:
+
+```ts
+import type { StorybookConfig } from "@storybook/marko-vite";
+
+export default {
+  stories: ["../src/**/*.stories.ts"],
+  framework: "@storybook/marko-vite",
+} satisfies StorybookConfig;
+```
+
+Run `npx storybook dev` to open it, and `npx storybook build` to build a static site.
+
+### Upgrading
+
+Version 11 needs at least Node 22.12, `storybook` 11.1.2, `marko` 5.44 or 6.6, and `@marko/compiler` 5.46, with either `vite` 8.4.5 and `@marko/vite` 7, or `@marko/webpack` 11.
+
+First upgrade Marko, with `marko@latest` if your app is on Marko 6. Remove any `overrides` or `resolutions` that hold back an older version:
+
+```sh
+npm install marko@m5 @marko/compiler@latest
+```
+
+Then run `npx storybook@latest upgrade`, which updates the packages that Storybook itself publishes. Update the others right after it, even if its install failed on their peer dependencies:
+
+```sh
+# Vite
+npm install -D @storybook/marko@latest @storybook/marko-vite@latest @marko/vite@latest vite@latest
+
+# webpack
+npm install -D @storybook/marko@latest @storybook/marko-webpack@latest @marko/webpack@latest
+```
+
+The app and its dependencies should share one copy of `marko` and of `@marko/compiler`, which `npm ls marko @marko/compiler` shows. With several, builds fail with errors such as `Unable to access Marko File outside of a compilation`, or `Cannot find module` for a path inside of `@marko/compiler`, or stories fail in the browser with errors such as `(0, x.f) is not a function`.
+
+Yarn keeps the older versions that `yarn.lock` has for your dependencies. Update them with `npx yarn-deduplicate --packages marko @marko/compiler && yarn install` in Yarn 1, or `yarn dedupe marko @marko/compiler` in later versions. For a dependency that brings its own, add an `overrides` or `resolutions` entry.
+
+Tests that import from `@storybook/marko/testing` or `@storybook/marko/dist/…` should import from `@storybook/marko` instead.
+
+If the Vite config of your app has the `@marko/run` plugin, it needs `@marko/run` 0.12 or later.
+
+These packages are ES modules only. In Jest, use Jest 30 and set [`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules). If your tests load them with `require()`, also when compiled from `import`, use Jest 30.4 and Node 24.9 or later.
 
 For more information visit: [storybook.js.org](https://storybook.js.org)
 
@@ -164,29 +210,72 @@ export const Primary = {
 };
 ```
 
-### Using with TypeScript
+### Typed stories
 
-Some types are exposed by this module to make it easier to write your stores using TypeScript.
-Here is a simple story using the exposed types.
+Storybook's newer story format, [CSF Next](https://storybook.js.org/docs/api/csf/csf-next), types stories from the `Input` of their component. Create the preview with `definePreview`. This one is for an app that has `@storybook/addon-docs` installed:
 
 ```ts
-import type { Story, Meta } from "@storybook/marko";
+// .storybook/preview.ts
+import * as addonDocs from "@storybook/addon-docs/preview";
+import { definePreview } from "@storybook/marko";
+
+export default definePreview({
+  addons: [addonDocs],
+});
+```
+
+List every addon there that affects stories, including your own. With `definePreview`, listing an addon only in `.storybook/main.ts` won't apply its preview settings.
+
+Story files import this preview, so your tests load it too. That is why it uses `@storybook/addon-docs/preview`, which loads what docs pages need, such as React, only when one is shown. The main entry of that addon and `@storybook/addon-docs/blocks` load it right away, and need a browser.
+
+Then create stories from that preview:
+
+```ts
+import { expect } from "storybook/test";
+
+import preview from "../.storybook/preview";
 import Button from "./button.marko";
 
-interface ButtonInput {
-  primary?: boolean;
-  label: string;
-}
+const meta = preview.meta({
+  component: Button,
+  args: { label: "Button" },
+});
+
+export const Primary = meta.story({
+  args: { primary: true },
+});
+
+// Runs with `@storybook/addon-vitest`, and in Storybook's sidebar.
+Primary.test("has its label", async ({ canvas }) => {
+  await expect(canvas.getByRole("button")).toHaveTextContent("Button");
+});
+```
+
+If the `Input` is a union, set the args that tell its members apart in the story along with the rest of that member. Storybook doesn't relate those of the meta to those of the story.
+
+`npx storybook automigrate csf-factories` converts existing stories, and lists addons such as `@storybook/addon-docs` for you. It needs a `.storybook/preview` file, which can be empty. Story files that it skips keep working as they are. Afterwards, check these:
+
+- Import `definePreview` from `@storybook/marko`. The migration imports it from the framework package, which can fail to type check with pnpm.
+- If `.storybook/main.js` uses `module.exports`, change it to an ES module with `export default defineMain({ … })`. The build fails with a mix of both.
+- If your config names the framework by its folder, such as with `getAbsolutePath`, the migration writes that path into its imports. Import `defineMain` from `@storybook/marko-vite/node` or `@storybook/marko-webpack/node` instead.
+- Import `@storybook/addon-docs/preview` as above, and list it as `addonDocs` instead of `addonDocs()`.
+- For type checking, change `meta.story((args) => …)` to `meta.story({ render: (args) => … })`. Stories without `args`, such as `meta.story(() => …)`, can stay.
+- If a [composite project](https://www.typescriptlang.org/tsconfig/composite.html) reports TS6307, add the preview file, such as `.storybook/preview.ts`, to the `include` of its `tsconfig.json`.
+- If TS6059 says that `.storybook/preview.ts` is outside of `rootDir`, keep the `rootDir` in a separate build config that excludes stories and tests. Type check those files with `noEmit` and no `rootDir`.
+
+Stories in the older format keep working next to these, and can be typed with `Meta` and `Story`:
+
+```ts
+import type { Meta, Story } from "@storybook/marko";
+
+import Button, { type Input } from "./button.marko";
 
 export default {
-  title: "Button",
   component: Button,
-} as Meta<ButtonInput>;
+} satisfies Meta<Input>;
 
-export const Primary: Story<ButtonInput> = {
-  args: {
-    primarrrrry: true, // Will error with typescript!
-  },
+export const Primary: Story<Input> = {
+  args: { label: "Button", primary: true },
 };
 ```
 

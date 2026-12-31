@@ -35,6 +35,8 @@ async function createPage(framework: (typeof frameworks)[number]) {
   const page = await (browser ||= await (pendingBrowser ||=
     playwright.chromium.launch())).newPage({
     baseURL: `http://localhost:${port}`,
+    // Fits every story in the sidebar, which has buttons over its bottom edge.
+    viewport: { width: 1280, height: 1000 },
   });
 
   page.setDefaultTimeout(60_000);

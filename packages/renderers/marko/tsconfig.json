@@ -1,8 +1,12 @@
 {
   "extends": "../../../tsconfig.json",
   "include": ["src"],
+  "contentMappers": [],
   "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
     "outDir": "dist",
+    "rewriteRelativeImportExtensions": true,
     "rootDir": "src",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   }

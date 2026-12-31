@@ -9,32 +9,31 @@
   ],
   "homepage": "https://github.com/marko-js/storybook/blob/main/README.md",
   "bugs": "https://github.com/marko-js/storybook/issues/new?template=bug_report.md",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/marko-js/storybook"
   },
-  "license": "MIT",
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "type": "module",
   "exports": {
     "./package.json": "./package.json",
-    "./dist/*": "./dist/*",
     "./preset": {
       "types": "./dist/preset.d.ts",
-      "import": "./dist/preset.mjs",
       "default": "./dist/preset.js"
     },
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
       "default": "./dist/index.js"
     }
   },
-  "main": "dist/index.js",
-  "files": [
-    "dist",
-    "preset.js",
-    "!**/*.tsbuildinfo"
-  ],
   "peerDependencies": {
-    "storybook": "9 - 10"
+    "storybook": "^11.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

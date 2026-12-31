@@ -10,11 +10,11 @@
 
 You are using [Storybook](https://storybook.js.org/) for your components and want to use your stories as fixtures in your tests.
 
-With Storybook you are able to define the necessary boilerplate (theming, routing, state management, etc.) to make all of your components render correctly, and describe various scenarios that your components should render in. When you're writing tests you often end up needing to do the same thing. With the [Storybook component story format (CSF)](https://storybook.js.org/docs/marko/api/csf) you are able to write your stories in a way that allows them to easily be consumed by other tools, including your tests! However some things don't come for free, such as applying decorators, merging args / default values and so on.
+With Storybook you are able to define the necessary boilerplate (theming, routing, state management, etc.) to make all of your components render correctly, and describe various scenarios that your components should render in. When you're writing tests you often end up needing to do the same thing. With the [Storybook component story format (CSF)](https://storybook.js.org/docs/api/csf) you are able to write your stories in a way that allows them to easily be consumed by other tools, including your tests! However some things don't come for free, such as applying decorators, merging args / default values and so on.
 
 ## The solution
 
-`@storybook/marko` makes it easy to consume your Storybook stories as test fixtures while supporting many of the shorthands and features not taken care of automatically. Features such as [args](https://storybook.js.org/docs/marko/writing-stories/args), [decorators](https://storybook.js.org/docs/marko/writing-stories/decorators) / [global decorators](https://storybook.js.org/docs/marko/writing-stories/decorators#global-decorators), and [meta](https://storybook.js.org/docs/marko/api/csf#default-export) from your [story](https://storybook.js.org/docs/marko/api/csf#named-story-exports) will be composed by this library and returned to you in a component which you can render directly or using [`@marko/testing-library`](https://github.com/marko-js/testing-libraryhttps://github.com/marko-js/testing-library).
+`@storybook/marko` makes it easy to consume your Storybook stories as test fixtures while supporting many of the shorthands and features not taken care of automatically. Features such as [args](https://storybook.js.org/docs/writing-stories/args), [decorators](https://storybook.js.org/docs/writing-stories/decorators) / [global decorators](https://storybook.js.org/docs/writing-stories/decorators#global-decorators), and [meta](https://storybook.js.org/docs/api/csf#default-export) from your [story](https://storybook.js.org/docs/api/csf#named-story-exports) will be composed by this library and returned to you in a component which you can render directly or using [`@marko/testing-library`](https://github.com/marko-js/testing-library).
 
 ## Installation
 
@@ -22,11 +22,9 @@ This module ships with `@storybook/marko` as shown in the examples.
 
 ## Setup
 
-### Storybook 6 and Component Story Format
+### Component Story Format
 
-This library requires you to be using Storybook version 6, [Component Story Format (CSF)](https://storybook.js.org/docs/marko/api/csf) and [hoisted CSF annotations](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#hoisted-csf-annotations), which is the recommended way to write stories since Storybook 6.
-
-Essentially, if you use Storybook 6 and your stories look similar to this, you're good to go!
+Your stories need to use the [Component Story Format (CSF)](https://storybook.js.org/docs/api/csf), which looks like this:
 
 ```js
 import Button from "./button.marko";
@@ -43,14 +41,19 @@ export const Primary = {
 
 ### Global config
 
-> This is an optional step. If you don't have [global decorators](https://storybook.js.org/docs/react/writing-tests/stories-in-unit-tests#configure), there's no need to do this. However, if you do, this is a necessary step for your global decorators to be applied.
+If you have global decorators, parameters, etc. and want them applied to your stories when testing them, call `setProjectAnnotations` in a setup file for your test framework.
 
-If you have global decorators/parameters/etc and want them applied to your stories when testing them, you first need to set this up. You'll typically want to do this in a setup file for your favorite test framework.
+> Skip this with [`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon), which applies your global config itself and throws if `setProjectAnnotations` is called as well.
 
 ```ts
 import { setProjectAnnotations } from "@storybook/marko";
-import projectAnnotations from "./.storybook/preview"; // path of your preview.js file
-setProjectAnnotations(projectAnnotations);
+
+import projectAnnotations from "./.storybook/preview"; // path of your preview file
+const annotations = setProjectAnnotations(projectAnnotations);
+
+// Runs the setup of Storybook, its addons and the Marko renderer, which makes
+// `play` functions wait for Marko to update the page.
+beforeAll(annotations.beforeAll);
 ```
 
 ## Usage
@@ -62,8 +65,9 @@ setProjectAnnotations(projectAnnotations);
 If you use the composed story (e.g. PrimaryButton), once the returned component is rendered it will automatically merge in `args` as `input` that are passed in the story. Any additional `input` provided when rendering the component will overwrite `args` in the story.
 
 ```ts
-import { render, screen } from "@testing-library/marko";
+import { render, screen } from "@marko/testing-library";
 import { composeStories } from "@storybook/marko";
+
 import * as stories from "./Button.stories"; // import all stories from the stories file
 
 // Every component that is returned maps 1:1 with the stories, but they
@@ -93,6 +97,7 @@ You can use `composeStory` if you wish to apply it for a single story rather tha
 ```ts
 import { render, screen } from "@marko/testing-library";
 import { composeStory } from "@storybook/marko";
+
 import Meta, { Primary as PrimaryStory } from "./Button.stories";
 
 // Returns a component that already contain all decorators from story level, meta level and global level.
@@ -107,9 +112,13 @@ test("onclick handler is called", async () => {
 });
 ```
 
+### CSF Next
+
+`composeStories` also works with [stories created by `preview.meta()`](./README.md#typed-stories). Those already have the global config of their preview. Call `setProjectAnnotations` with it if you run their `play` functions, or also have stories in the older format.
+
 ## Typescript
 
-For the types to be automatically picked up, your stories must be typed. See an example:
+For the types to be automatically picked up, stories in the older format must be typed. See an example:
 
 ```ts
 import type { Story, Meta } from "@storybook/marko";

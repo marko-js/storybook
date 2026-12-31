@@ -1,6 +1,9 @@
-import type { Preview } from "@storybook/marko";
+import * as addonDocs from "@storybook/addon-docs/preview";
+import { definePreview } from "@storybook/marko";
 
-export default {
+export default definePreview({
+  addons: [addonDocs],
+  tags: ["autodocs"],
   parameters: {
     actions: { argTypesRegex: "^on[A-Z].*" },
     controls: {
@@ -11,4 +14,4 @@ export default {
       },
     },
   },
-} satisfies Preview;
+});

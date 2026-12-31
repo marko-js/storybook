@@ -1,24 +1,28 @@
 {
+  "include": ["packages/*/*/src", "tests"],
+  "contentMappers": [
+    {
+      "package": "@marko/language-tools",
+      "extensions": [".marko"]
+    }
+  ],
   "compilerOptions": {
-    "lib": ["dom", "ESNext"],
-    "types": ["vitest/globals"],
-    "strict": true,
-    "composite": true,
-    "target": "ESNext",
+    "allowImportingTsExtensions": true,
     "declaration": true,
-    "incremental": true,
-    "outDir": "dist",
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "stripInternal": true,
+    "erasableSyntaxOnly": true,
+    "lib": ["dom", "dom.iterable", "es2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "allowUnusedLabels": false,
-    "noImplicitOverride": true,
-    "emitDeclarationOnly": true,
-    "verbatimModuleSyntax": true,
-    "moduleResolution": "bundler",
-    "allowUnreachableCode": false,
-    "forceConsistentCasingInFileNames": true
+    "paths": {
+      "@storybook/marko": ["./packages/renderers/marko/src/index.ts"]
+    },
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2024",
+    "types": ["node", "vitest/globals"],
+    "verbatimModuleSyntax": true
   }
 }

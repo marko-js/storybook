@@ -1,8 +1,5 @@
-/// <reference types="marko" />
+/// <reference types="marko" preserve="true" />
 
-import "./globals";
-export * from "./public-types";
-export * from "./testing-api";
-
-// optimization: stop HMR propagation in webpack
-if (typeof module !== "undefined") (module as any)?.hot?.decline();
+export * from "./public-types.ts";
+export * from "./define-preview.ts";
+export * from "./testing-api.ts";

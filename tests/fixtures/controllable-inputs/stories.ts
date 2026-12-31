@@ -71,3 +71,7 @@ export const InitialValues = {
     },
   },
 } as Story<Input>;
+
+export const OwnInput = {
+  render: () => ({ input: { pressed: true } as Input }),
+} as Story<Input>;

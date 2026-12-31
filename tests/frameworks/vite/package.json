@@ -2,16 +2,17 @@
   "name": "vite-tests",
   "private": true,
   "scripts": {
-    "storybook": "storybook dev -p ${PORT:-3000} --no-version-updates --disable-telemetry --no-open"
+    "storybook": "storybook dev -p ${PORT:-3000} --no-version-updates --disable-telemetry"
   },
   "devDependencies": {
-    "@marko/compiler": "^5.46.0",
-    "@marko/vite": "^6.2.0 || ^7.0.0",
-    "@storybook/addon-links": "^10.3.0",
+    "@marko/compiler": "^5.48.0",
+    "@marko/vite": "^7.0.1",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/addon-links": "^11.1.2",
     "@storybook/marko": "*",
     "@storybook/marko-vite": "*",
-    "marko": "^5.44.0",
-    "storybook": "^10.3.0",
-    "vite": "^8.4.5"
+    "marko": "^5.44.2",
+    "storybook": "^11.1.2",
+    "vite": "^8.4.6"
   }
 }

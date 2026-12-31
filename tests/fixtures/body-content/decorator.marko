@@ -1,0 +1,12 @@
+export interface Input {
+  heading?: string;
+  headingChange?(heading: string): void;
+  renderBody?: Marko.Body;
+}
+
+class {}
+
+<fieldset>
+  <legend>${input.heading}${input.headingChange && " (controlled)"}</legend>
+  <${input.renderBody}/>
+</fieldset>

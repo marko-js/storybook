@@ -1,21 +1,16 @@
-import type { StorybookConfig } from "@storybook/marko-webpack";
 import path from "path";
+
+import type { StorybookConfig } from "@storybook/marko-webpack";
 
 export default {
   stories: [path.join(process.cwd(), "../../fixtures/**/stories.ts")],
   addons: [
+    "@storybook/addon-docs",
     "@storybook/addon-links",
-    "@storybook/addon-webpack5-compiler-babel",
+    "@storybook/addon-webpack5-compiler-swc",
   ],
   framework: {
     name: "@storybook/marko-webpack",
     options: {},
-  },
-  babel(config: any) {
-    config.babelrc = false;
-    config.configFile = false;
-    config.presets ??= [];
-    config.presets.push("@babel/preset-typescript");
-    return config;
   },
 } satisfies StorybookConfig;

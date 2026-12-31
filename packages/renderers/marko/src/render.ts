@@ -7,14 +7,15 @@ import type {
 } from "storybook/internal/types";
 import { addons } from "storybook/preview-api";
 
-import { attrTag } from "./attr-tag";
-import type { MarkoRenderer } from "./types";
+import { attrTag } from "./attr-tag.ts";
+import type { MarkoRenderer } from "./types.ts";
 
 type Subscriptions = Record<string, (...args: unknown[]) => void>;
 const instanceByCanvasElement = new WeakMap<
   MarkoRenderer["canvasElement"],
   Marko.Component
 >();
+const templateByInstance = new WeakMap<Marko.Component, Marko.Template>();
 const subscriptionsByInstance = new WeakMap<Marko.Component, Subscriptions>();
 
 export function renderToCanvas(
@@ -26,25 +27,24 @@ export function renderToCanvas(
   let instance = instanceByCanvasElement.get(canvasElement);
   assertHasTemplate(template, ctx);
 
-  if (isTagsAPI(template)) {
-    if (instance && ctx.forceRemount) {
-      instance.destroy();
-      instance = undefined;
-      cleanup(canvasElement);
-    }
+  if (
+    instance &&
+    (ctx.forceRemount ||
+      templateByInstance.get(instance) !== template ||
+      !(isTagsAPI(template) || instance.state))
+  ) {
+    instance = undefined;
+    cleanup(canvasElement);
+  }
 
-    const input = processInput(config.input || {}, ctx.storyContext, true);
+  if (isTagsAPI(template)) {
+    const input = config.input || {};
     if (instance) {
       (instance as any as Marko.MountedTemplate).update(input);
     } else {
       instance = template.mount(input, canvasElement) as any;
     }
   } else {
-    if (instance && (ctx.forceRemount || !instance.state)) {
-      instance = undefined;
-      cleanup(canvasElement);
-    }
-
     const input: Record<string, unknown> = {};
     const subscriptions: Subscriptions = {};
 
@@ -80,7 +80,7 @@ export function renderToCanvas(
       }
     } else {
       instance = template
-        .renderSync(processInput(input, ctx.storyContext, false))
+        .renderSync(input)
         .replaceChildrenOf(canvasElement)
         .getComponent();
 
@@ -93,6 +93,7 @@ export function renderToCanvas(
   }
 
   instanceByCanvasElement.set(canvasElement, instance!);
+  templateByInstance.set(instance!, template);
   ctx.showMain();
 
   return () => cleanup(canvasElement);
@@ -102,7 +103,7 @@ export const render: ArgsStoryFn<MarkoRenderer> = (args, ctx) => {
   const { component } = ctx;
   assertHasTemplate(component, ctx);
 
-  return { component, input: processInput(args, ctx, isTagsAPI(component)) };
+  return { component, input: { ...args } };
 };
 
 function isTagsAPI(template: Marko.Template) {
@@ -145,21 +146,41 @@ function cleanup(canvasElement: MarkoRenderer["canvasElement"]) {
 /**
  * Un-flatten attr tags and add change handlers
  */
-function processInput(args: Args, ctx: StoryContext, tagsApi: boolean) {
-  const input = {} as typeof args;
+export function processInput(
+  args: Args,
+  ctx: StoryContext,
+  template: Marko.Template | undefined,
+  prefix = "",
+) {
+  const input: Record<PropertyKey, any> = {};
+  const tagsApi = template && isTagsAPI(template);
 
   for (const key in args) {
     let path = key;
     let obj = input;
+    let i: number;
     // Attr tag nested attributes have been converted to `@foo > @bar > baz` by `entry-preview.ts`
-    while (path.startsWith("@")) {
-      const i = path.indexOf(" > ");
+    while (path.startsWith("@") && (i = path.indexOf(" > ")) > 0) {
       obj = obj[path.substring(1, i)] ??= attrTag({});
       path = path.substring(i + 3);
     }
 
-    // Normalize body content
-    if (ctx.argTypes[key]?.bodyContent) {
+    const attrTagTypes = ctx.argTypes[key]?.["@"];
+    if (attrTagTypes && args[key] && !args[key][Symbol.iterator]) {
+      // Only Storybook's own page splits attr tags up, tests get them whole.
+      obj[path] = attrTag(
+        processInput(
+          args[key],
+          { ...ctx, argTypes: attrTagTypes as StoryContext["argTypes"] },
+          template,
+          `${prefix}@${key} > `,
+        ),
+      );
+    } else if (
+      ctx.argTypes[key]?.bodyContent &&
+      typeof args[key] !== "function"
+    ) {
+      // Normalize body content, unless a custom `render` returned a native body
       const type = ctx.argTypes[key]?.bodyContent;
       if (tagsApi) {
         obj[path] = /* TODO */ args[key];
@@ -171,12 +192,18 @@ function processInput(args: Args, ctx: StoryContext, tagsApi: boolean) {
       obj[path] = args[key];
     }
 
-    // Add controllable change handlers
-    if (ctx.argTypes[key]?.controllable && !args[key + "Change"]) {
+    // Add controllable change handlers, except in tests or for input that isn't an
+    // arg: nothing applies the change there. The server can't send a function either.
+    if (
+      ctx.argTypes[key]?.controllable &&
+      prefix + key in ctx.args &&
+      !args[key + "Change"] &&
+      !ctx.parameters.__isPortableStory
+    ) {
       obj[path + "Change"] = (v: unknown) => {
         addons.getChannel().emit(UPDATE_STORY_ARGS, {
           storyId: ctx.id,
-          updatedArgs: { [key]: v },
+          updatedArgs: { [prefix + key]: v },
         });
       };
     }

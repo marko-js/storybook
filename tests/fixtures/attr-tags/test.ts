@@ -5,7 +5,7 @@ import { expect } from "playwright/test";
 import { testPage } from "../../test-page";
 import * as stories from "./stories";
 
-const { Default, InitialValues } = composeStories(stories);
+const { CustomRender, Default, InitialValues } = composeStories(stories);
 const initialTimeout = { timeout: 60000 };
 
 describe("attr-tags", () => {
@@ -38,7 +38,7 @@ describe("attr-tags", () => {
       test("InitialValues story has expected args shape", async () => {
         expect(InitialValues.args?.header).toBeDefined();
         expect(
-          (InitialValues.args?.header as unknown as { description: string })
+          (InitialValues.args!.header as unknown as { description: string })
             .description,
         ).toBe("Hello");
         expect(InitialValues.args?.item).toBeDefined();
@@ -98,6 +98,20 @@ describe("attr-tags", () => {
 
         await panel.getByRole("radio", { name: /small/i }).click();
         await expect(storyButton).toHaveCSS("font-size", "8px");
+      });
+    });
+  });
+
+  describe(CustomRender.storyName, () => {
+    testPage((getPage) => {
+      test("updates the arg of an attribute tag that it creates", async () => {
+        const page = await getPage();
+        await page.goto(`/?path=/story/${CustomRender.id}`);
+        const button = page
+          .frameLocator("#storybook-preview-iframe")
+          .getByRole("button");
+        await button.click(initialTimeout);
+        await expect(button).toHaveCSS("font-size", "16px");
       });
     });
   });

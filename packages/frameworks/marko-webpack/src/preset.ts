@@ -1,6 +1,6 @@
 import type { PresetProperty } from "storybook/internal/types";
 
-import type { StorybookConfig } from "./types";
+import type { StorybookConfig } from "./types.ts";
 
 export const core: PresetProperty<"core"> = async (config, options) => {
   const framework = await options.presets.apply("framework");
@@ -8,12 +8,11 @@ export const core: PresetProperty<"core"> = async (config, options) => {
   return {
     ...config,
     builder: {
-      name: "@storybook/builder-webpack5",
+      name: import.meta.resolve("@storybook/builder-webpack5"),
       options:
-        /* c8 ignore next */
         typeof framework === "string" ? {} : framework.options.builder || {},
     },
-    renderer: "@storybook/marko",
+    renderer: import.meta.resolve("@storybook/marko/preset"),
   };
 };
 
