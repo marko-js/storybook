@@ -48,8 +48,7 @@ describe("split-component", () => {
         const page = await getPage();
         const frame = page.frameLocator("#storybook-preview-iframe");
         await page
-          .getByRole("link", { name: "Hello Marko" })
-          .or(page.getByRole("button", { name: "Hello Marko" }))
+          .getByRole("row", { name: "Hello Marko" })
           .click(initialTimeout);
         await expect(frame.getByText("Hello Marko")).toBeVisible(
           initialTimeout,

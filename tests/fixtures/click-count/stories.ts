@@ -19,7 +19,6 @@ export default {
       table: { category: "Events" },
     },
     count: {
-      defaultValue: 0,
       control: { type: "number" },
       description: "What the initial count of the counter should be",
       table: {

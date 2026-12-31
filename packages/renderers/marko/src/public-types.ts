@@ -9,7 +9,7 @@ import type {
   StoryContext as GenericStoryContext,
 } from "storybook/internal/types";
 
-import type { MarkoRenderer } from "./types";
+import type { MarkoRenderer } from "./types.ts";
 
 export type {
   Args,
@@ -23,10 +23,12 @@ export type {
  *
  * @see [Default export](https://storybook.js.org/docs/formats/component-story-format/#default-export)
  */
-export type Meta<Input extends Args = Args> = ComponentAnnotations<
-  MarkoRenderer,
-  Input
->;
+export type Meta<Input extends Args = Args> = Omit<
+  ComponentAnnotations<MarkoRenderer<Input>, Input>,
+  "subcomponents"
+> &
+  // Subcomponents have their own input.
+  Pick<ComponentAnnotations<MarkoRenderer, Input>, "subcomponents">;
 
 /**
  * Story function that represents a CSFv2 component example.
@@ -57,15 +59,15 @@ export type Story<Input extends Args = Args> = StoryFn<Input> | StoryObj<Input>;
 
 export type { MarkoRenderer };
 export type Decorator<Input extends Args = Args> = DecoratorFunction<
-  MarkoRenderer,
+  MarkoRenderer<Input>,
   Input
 >;
 export type Loader<Input extends Args = Args> = LoaderFunction<
-  MarkoRenderer,
+  MarkoRenderer<Input>,
   Input
 >;
 export type StoryContext<Input extends Args = Args> = GenericStoryContext<
-  MarkoRenderer,
+  MarkoRenderer<Input>,
   Input
 >;
 export type Preview = ProjectAnnotations<MarkoRenderer>;

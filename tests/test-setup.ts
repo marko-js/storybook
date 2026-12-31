@@ -29,7 +29,6 @@ export async function setup(project: TestProject) {
           "-p",
           `${port}`,
           "--no-version-updates",
-          "--no-open",
           "-c",
           path.join(fwDir, ".storybook"),
         ],
@@ -42,7 +41,7 @@ export async function setup(project: TestProject) {
 
       procs.push(proc);
 
-      while ((await fetch(baseURL).catch(() => {}))?.status !== 200) {
+      while ((await fetch(baseURL).catch(() => null))?.status !== 200) {
         if (Date.now() - startTime > 120_000) {
           proc.kill();
           throw new Error(

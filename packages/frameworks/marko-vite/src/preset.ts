@@ -1,7 +1,8 @@
 import { hasVitePlugins } from "@storybook/builder-vite";
 import type { PresetProperty } from "storybook/internal/types";
+import type { Plugin } from "vite";
 
-import type { StorybookConfig } from "./types";
+import type { StorybookConfig } from "./types.ts";
 
 export const core: PresetProperty<"core"> = async (config, options) => {
   const framework = await options.presets.apply("framework");
@@ -9,19 +10,15 @@ export const core: PresetProperty<"core"> = async (config, options) => {
   return {
     ...config,
     builder: {
-      name: "@storybook/builder-vite",
+      name: import.meta.resolve("@storybook/builder-vite"),
       options:
-        /* c8 ignore next */
         typeof framework === "string" ? {} : framework.options.builder || {},
     },
-    renderer: "@storybook/marko",
+    renderer: import.meta.resolve("@storybook/marko/preset"),
   };
 };
 
-export const viteFinal: StorybookConfig["viteFinal"] = async (
-  viteConfig,
-  storybookConfig,
-) => {
+export const viteFinal: StorybookConfig["viteFinal"] = async (viteConfig) => {
   const { mergeConfig } = await import("vite");
   return mergeConfig(viteConfig, {
     resolve: {
@@ -33,17 +30,28 @@ export const viteFinal: StorybookConfig["viteFinal"] = async (
         },
       ],
     },
-    server:
-      storybookConfig.host && viteConfig.server?.allowedHosts === undefined
-        ? { allowedHosts: [storybookConfig.host] }
-        : undefined,
     plugins:
       // Ensure @marko/vite included unless already added.
       (await hasVitePlugins(viteConfig.plugins || [], ["marko-vite:pre"]))
         ? []
-        : [
-            // Only `@marko/vite` 6 has the `linked` option.
-            (await import("@marko/vite")).default({ linked: false } as object),
-          ],
+        : (await import("@marko/vite")).default().map(unlessAdded),
   });
 };
+
+/**
+ * `@storybook/addon-vitest` adds these plugins to those of the app without
+ * passing them to `viteFinal`, so leave them out once Vite has both.
+ */
+function unlessAdded(plugin: Plugin, _: number, ours: Plugin[]): Plugin {
+  const { apply } = plugin;
+  plugin.apply = (config, env) =>
+    (typeof apply === "function"
+      ? apply(config, env)
+      : !apply || apply === env.command) &&
+    !(config.plugins as any[])
+      .flat(Infinity)
+      .some(
+        (other) => other?.name === "marko-vite:pre" && !ours.includes(other),
+      );
+  return plugin;
+}

@@ -1,17 +1,7 @@
-import { join } from "path";
+import { fileURLToPath } from "node:url";
+
 import type { PresetProperty } from "storybook/internal/types";
 
-export const previewAnnotations: PresetProperty<"previewAnnotations"> = async (
+export const previewAnnotations: PresetProperty<"previewAnnotations"> = (
   input = [],
-  options,
-) => {
-  const docsEnabled =
-    Object.keys(await options.presets.apply("docs", {}, options)).length > 0;
-  return [
-    ...input,
-    join(import.meta.dirname, "entry-preview.mjs"),
-    ...(docsEnabled
-      ? [join(import.meta.dirname, "entry-preview-docs.mjs")]
-      : []),
-  ];
-};
+) => [...input, fileURLToPath(import.meta.resolve("./entry-preview.js"))];

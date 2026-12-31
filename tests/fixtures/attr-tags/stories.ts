@@ -84,3 +84,16 @@ export const InitialValues = {
     },
   },
 } as Story<Input>;
+
+export const CustomRender = {
+  args: { item: { icon: { size: "small" } } as any },
+  render: (args: any) => ({
+    input: {
+      item: {
+        name: "custom",
+        count: 1,
+        icon: { size: args["@item > @icon > size"] },
+      } as any,
+    },
+  }),
+} as Story<Input>;

@@ -1,11 +1,11 @@
-import { render, screen } from "@marko/testing-library";
+import { fireEvent, render, screen } from "@marko/testing-library";
 import { composeStories } from "@storybook/marko";
 import { expect } from "playwright/test";
 
 import { testPage } from "../../test-page";
 import * as stories from "./stories";
 
-const { Default, InitialValues } = composeStories(stories);
+const { Default, InitialValues, OwnInput } = composeStories(stories);
 const initialTimeout = { timeout: 60000 };
 
 describe("controllable-inputs", () => {
@@ -43,6 +43,14 @@ describe("controllable-inputs", () => {
   });
 
   describe(InitialValues.storyName, () => {
+    describe("testing", () => {
+      test("changes when used", async () => {
+        await render(InitialValues);
+        await fireEvent.click(screen.getByRole("button", { name: "ON" }));
+        expect(screen.getByRole("button", { name: "OFF" })).toBeTruthy();
+      });
+    });
+
     testPage((getPage) => {
       test("args and display stay in sync when arg is set", async () => {
         const page = await getPage();
@@ -67,6 +75,17 @@ describe("controllable-inputs", () => {
           frame.getByRole("button", { name: "OFF", exact: true }),
         ).toBeVisible();
         await expect(storyTextbox).toHaveValue("updated from input");
+      });
+    });
+  });
+
+  describe(OwnInput.storyName, () => {
+    testPage((getPage) => {
+      test("changes when used, although its input is not an arg", async () => {
+        const page = await getPage();
+        await page.goto(`/iframe.html?id=${OwnInput.id}`);
+        await page.getByRole("button", { name: "ON" }).click(initialTimeout);
+        await expect(page.getByRole("button", { name: "OFF" })).toBeVisible();
       });
     });
   });

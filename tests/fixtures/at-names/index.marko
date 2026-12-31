@@ -1,0 +1,7 @@
+export interface Input {
+  "@title"?: string;
+  "@action.href"?: string;
+}
+
+<h1>${input["@title"]}</h1>
+<a href=input["@action.href"]>More</a>

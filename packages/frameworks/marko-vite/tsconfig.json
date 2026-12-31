@@ -1,9 +1,18 @@
 {
   "extends": "../../../tsconfig.json",
   "include": ["src"],
+  "contentMappers": [],
   "compilerOptions": {
+    "noEmit": false,
     "outDir": "dist",
+    "paths": {},
+    "rewriteRelativeImportExtensions": true,
     "rootDir": "src",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
-  }
+  },
+  "references": [
+    {
+      "path": "../../renderers/marko"
+    }
+  ]
 }

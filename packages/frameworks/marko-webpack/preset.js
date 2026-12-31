@@ -1,1 +1,1 @@
-module.exports = require("./dist/preset.js");
+export * from "./dist/preset.js";

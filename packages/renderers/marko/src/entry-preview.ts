@@ -1,3 +1,4 @@
+import { enhanceArgTypes } from "storybook/internal/docs-tools";
 import { normalizeStory } from "storybook/internal/preview-api";
 import type {
   Args,
@@ -7,12 +8,14 @@ import type {
   StrictInputType,
 } from "storybook/internal/types";
 
-import type { MarkoRenderer } from "./types";
+import type { MarkoRenderer } from "./types.ts";
 
-export { applyDecorators } from "./decorators";
-export { render, renderToCanvas } from "./render";
+export * from "./annotations.ts";
 
-export const parameters = { renderer: "marko" };
+export const parameters = {
+  renderer: "marko",
+  docs: { story: { inline: true } },
+};
 
 /**
  * Storybook does some normalization _before_ argTypesEnhancers (the one
@@ -59,7 +62,7 @@ function flattenAttrTags(
         control: { disable: true },
         table,
       };
-      newArgs && (newArgs[prefix + key] = null);
+      if (newArgs) newArgs[prefix + key] = null;
 
       const [otherArgTypes, otherArgs] = flattenAttrTags(
         argType["@"] as StrictInputType,
@@ -68,7 +71,7 @@ function flattenAttrTags(
       );
 
       Object.assign(newArgTypes, otherArgTypes);
-      newArgs && Object.assign(newArgs, otherArgs);
+      if (newArgs) Object.assign(newArgs, otherArgs);
     } else {
       newArgTypes[prefix + key] = { ...argType, name, table };
       if (args && key in args) {
@@ -109,6 +112,8 @@ export const argTypesEnhancers: ArgTypesEnhancer<MarkoRenderer>[] = [
   ({ argTypes }) => addControllableChangeHandlers(argTypes),
   ({ argTypes }) => addBodyContentSummary(argTypes),
   ({ argTypes, id, title }) => normalizeArgTypes(argTypes, id, title),
+  // Applies the `docs.extractArgTypes` parameter, for apps that set it.
+  enhanceArgTypes,
 ];
 
 export const argsEnhancers: ArgsEnhancer<MarkoRenderer>[] = [

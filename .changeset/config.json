@@ -5,7 +5,7 @@
     { "repo": "marko-js/storybook" }
   ],
   "commit": false,
-  "fixed": [],
+  "fixed": [["@storybook/*"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
